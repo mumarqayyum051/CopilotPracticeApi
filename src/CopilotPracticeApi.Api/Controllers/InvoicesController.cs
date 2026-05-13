@@ -9,7 +9,9 @@ public class InvoicesController : ControllerBase
 {
     private static readonly List<InvoiceDto> Invoices =
     [
-        new(1, 1, 119.98m, new DateOnly(2026, 6, 11), "Sent")
+        new(1, 1, 119.98m, new DateOnly(2026, 6, 11), "Sent"),
+        new(2, 2, 44.97m, new DateOnly(2026, 6, 12), "Paid"),
+        new(3, 3, 39.99m, new DateOnly(2026, 6, 13), "Sent")
     ];
 
     [HttpGet]

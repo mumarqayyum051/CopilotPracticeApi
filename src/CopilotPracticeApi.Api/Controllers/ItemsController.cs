@@ -10,7 +10,8 @@ public class ItemsController : ControllerBase
     private static readonly List<ItemDto> Items =
     [
         new(1, "USB-C Dock", "Compact dock with HDMI and Ethernet", 59.99m, 25),
-        new(2, "Notebook", "Hardcover developer notebook", 14.99m, 100)
+        new(2, "Notebook", "Hardcover developer notebook", 14.99m, 100),
+        new(3, "Wireless Charger", "Fast Qi wireless charging pad", 39.99m, 50)
     ];
 
     [HttpGet]

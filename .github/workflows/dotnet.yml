@@ -1,0 +1,84 @@
+# [![Build Status](https://github.com/${{ github.repository }}/actions/workflows/dotnet.yml/badge.svg)](https://github.com/${{ github.repository }}/actions/workflows/dotnet.yml)
+
+name: .NET 8 CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore
+
+  build:
+    runs-on: ubuntu-latest
+    needs: restore
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Test with code coverage
+        run: dotnet test --no-restore --configuration Release --collect:'XPlat Code Coverage'
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./tests/**/TestResults/**/*.xml
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore
+      - name: Publish Web API
+        run: dotnet publish src/CopilotPracticeApi.Api/CopilotPracticeApi.Api.csproj --configuration Release --output ./publish
+        env:
+          ConnectionStrings__Default: ${{ secrets.DEFAULT_CONNECTION_STRING }}
+          ApiKeys__SomeService: ${{ secrets.SOME_SERVICE_API_KEY }}
+      - name: Upload published artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CopilotPracticeApi-publish
+          path: ./publish

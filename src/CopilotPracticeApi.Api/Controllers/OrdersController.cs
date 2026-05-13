@@ -18,6 +18,26 @@ public class OrdersController : ControllerBase
             Items:
             [
                 new OrderItemDto(1, "USB-C Dock", 2, 59.99m)
+            ]),
+        new(
+            Id: 2,
+            CustomerId: 2,
+            OrderDate: new DateOnly(2026, 5, 12),
+            Status: "Shipped",
+            Total: 44.97m,
+            Items:
+            [
+                new OrderItemDto(2, "Notebook", 3, 14.99m)
+            ]),
+        new(
+            Id: 3,
+            CustomerId: 1,
+            OrderDate: new DateOnly(2026, 5, 13),
+            Status: "Completed",
+            Total: 39.99m,
+            Items:
+            [
+                new OrderItemDto(3, "Wireless Charger", 1, 39.99m)
             ])
     ];
 
